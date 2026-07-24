@@ -1,0 +1,63 @@
+services:
+
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: soutenancepro_php
+    restart: unless-stopped
+    volumes:
+      - .:/var/www/html
+      - ./var:/var/www/html/var
+    environment:
+      APP_ENV: dev
+      APP_SECRET: ff5dcfc505451382062d00c378f18652
+      DATABASE_URL: "postgresql://postgres:15255@database:5432/soutenancepro?serverVersion=16&charset=utf8"
+      MESSENGER_TRANSPORT_DSN: "doctrine://default?auto_setup=0"
+      MAILER_DSN: "null://null"
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - soutenancepro_net
+
+  nginx:
+    image: nginx:alpine
+    container_name: soutenancepro_nginx
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - soutenancepro_net
+
+  database:
+    image: postgres:16-alpine
+    container_name: soutenancepro_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: soutenancepro
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "15255"
+    ports:
+      - "5432:5432"
+    volumes:
+      - soutenancepro_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-d", "soutenancepro", "-U", "postgres"]
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - soutenancepro_net
+
+volumes:
+  soutenancepro_db_data:
+
+networks:
+  soutenancepro_net:
+    driver: bridge

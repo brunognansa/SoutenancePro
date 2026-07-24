@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php bin/console doctrine:database:create)",
+      "Bash(php bin/console debug:container --env=dev)",
+      "Bash(php bin/console cache:clear)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8000/)",
+      "Bash(curl -s http://127.0.0.1:8000/login)",
+      "Bash(curl -s http://127.0.0.1:8000/ -L)",
+      "PowerShell(New-Item -ItemType Directory -Force -Path \"C:\\\\Users\\\\DELL\\\\Desktop\\\\SOUTENANCE-PRO\\\\templates\\\\home\")"
+    ]
+  }
+}
